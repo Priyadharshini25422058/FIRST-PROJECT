@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyCast - Weather Forecast</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #101d3b, #244c78, #4386a7);
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #73e1ff;
+}
+
+.search {
+    display: flex;
+    gap: 8px;
+}
+
+.search input {
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    width: 220px;
+}
+
+button {
+    border: none;
+    padding: 13px 17px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #46c9ed;
+    color: #10243c;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #83e5ff;
+}
+
+.hero {
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 22px;
+    padding: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    backdrop-filter: blur(12px);
+}
+
+.location {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.date {
+    color: #c9e4f5;
+    margin-top: 10px;
+}
+
+.temperature {
+    font-size: 65px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.description {
+    font-size: 19px;
+    color: #d7efff;
+}
+
+.weather-icon {
+    font-size: 100px;
+}
+
+.section-title {
+    margin: 30px 0 17px;
+    font-size: 22px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.1);
+    padding: 22px;
+    border-radius: 17px;
+    backdrop-filter: blur(10px);
+}
+
+.card p {
+    color: #c4dbea;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    font-size: 23px;
+}
+
+.forecast {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 12px;
+}
+
+.day {
+    text-align: center;
+    padding: 17px 8px;
+    background: rgba(255,255,255,.13);
+    border-radius: 15px;
+}
+
+.day .icon {
+    font-size: 30px;
+    margin: 13px 0;
+}
+
+.day p {
+    font-size: 13px;
+    color: #d7e8f6;
+    margin-top: 7px;
+}
+
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #aeeaff;
+}
+
+.error {
+    color: #ffb5b5;
+    margin: 15px 0;
+}
+
+footer {
+    text-align: center;
+    color: #c5d9e7;
+    margin-top: 35px;
+    font-size: 13px;
+}
+
+@media(max-width:750px) {
+    .details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .forecast {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero {
+        text-align: center;
+        justify-content: center;
+    }
+
+    .search {
+        width: 100%;
+    }
+
+    .search input {
+        width: 100%;
+        min-width: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">☀ Sky<span>Cast</span></div>
+
+    <div class="search">
+        <input id="cityInput"
+        type="text"
+        placeholder="Search city...">
+
+        <button onclick="searchCity()">Search</button>
+        <button onclick="getLocation()" title="My location">📍</button>
+    </div>
+</header>
+
+<div id="message"></div>
+
+<section class="hero">
+    <div>
+        <div class="location" id="city">Loading...</div>
+        <div class="date" id="date"></div>
+        <div class="temperature" id="temperature">--°C</div>
+        <div class="description" id="description">
+            Getting weather...
+        </div>
+    </div>
+
+    <div class="weather-icon" id="weatherIcon">🌤️</div>
+</section>
+
+<h2 class="section-title">Weather Details</h2>
+
+<section class="details">
+
+    <div class="card">
+        <p>💧 Humidity</p>
+        <h3 id="humidity">--%</h3>
+    </div>
+
+    <div class="card">
+        <p>💨 Wind Speed</p>
+        <h3 id="wind">-- km/h</h3>
+    </div>
+
+    <div class="card">
+        <p>🌡️ Feels Like</p>
+        <h3 id="feels">--°C</h3>
+    </div>
+
+    <div class="card">
+        <p>🌧️ Rain Probability</p>
+        <h3 id="rain">--%</h3>
+    </div>
+
+    <div class="card">
+        <p>🌅 Sunrise</p>
+        <h3 id="sunrise">--:--</h3>
+    </div>
+
+    <div class="card">
+        <p>🌇 Sunset</p>
+        <h3 id="sunset">--:--</h3>
+    </div>
+
+    <div class="card">
+        <p>🌡️ Pressure</p>
+        <h3 id="pressure">-- hPa</h3>
+    </div>
+
+    <div class="card">
+        <p>☁ Cloud Cover</p>
+        <h3 id="cloud">--%</h3>
+    </div>
+
+</section>
+
+<h2 class="section-title">7-Day Forecast</h2>
+
+<section class="forecast" id="forecast">
+    <div class="loading">Loading forecast...</div>
+</section>
+
+<footer>
+    Powered by Open-Meteo Weather API |
+    SkyCast Weather Application
+</footer>
+
+</div>
+
+<script>
+const API = "https://api.open-meteo.com/v1/forecast";
+const GEO = "https://geocoding-api.open-meteo.com/v1/search";
+
+const $ = id => document.getElementById(id);
+
+function weatherInfo(code) {
+    const weather = {
+        0: ["Clear Sky", "☀️"],
+        1: ["Mainly Clear", "🌤️"],
+        2: ["Partly Cloudy", "⛅"],
+        3: ["Overcast", "☁️"],
+        45: ["Fog", "🌫️"],
+        48: ["Rime Fog", "🌫️"],
+        51: ["Light Drizzle", "🌦️"],
+        53: ["Drizzle", "🌦️"],
+        55: ["Heavy Drizzle", "🌧️"],
+        61: ["Light Rain", "🌧️"],
+        63: ["Moderate Rain", "🌧️"],
+        65: ["Heavy Rain", "🌧️"],
+        71: ["Light Snow", "🌨️"],
+        73: ["Snow", "❄️"],
+        75: ["Heavy Snow", "❄️"],
+        80: ["Rain Showers", "🌦️"],
+        81: ["Heavy Showers", "🌧️"],
+        82: ["Violent Showers", "⛈️"],
+        95: ["Thunderstorm", "⛈️"],
+        96: ["Thunderstorm with Hail", "⛈️"],
+        99: ["Heavy Thunderstorm", "⛈️"]
+    };
+
+    return weather[code] || ["Unknown", "🌡️"];
+}
+
+function showMessage(message, error = false) {
+    $("message").innerHTML =
+        `<div class="${error ? 'error' : 'loading'}">${message}</div>`;
+}
+
+async function searchCity() {
+    const city = $("cityInput").value.trim();
+
+    if (!city) {
+        showMessage("Please enter a city name.", true);
+        return;
+    }
+
+    try {
+        showMessage("Searching location...");
+
+        const response = await fetch(
+            `${GEO}?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+        );
+
+        if (!response.ok) throw new Error("Location search failed.");
+
+        const data = await response.json();
+
+        if (!data.results || !data.results.length) {
+            throw new Error("City not found. Try another city.");
+        }
+
+        const place = data.results[0];
+
+        await loadWeather(
+            place.latitude,
+            place.longitude,
+            place.name,
+            place.country
+        );
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+async function getLocation() {
+    if (!navigator.geolocation) {
+        showMessage("Location is not supported by your browser.", true);
+        return;
+    }
+
+    showMessage("Getting your location...");
+
+    navigator.geolocation.getCurrentPosition(
+        async position => {
+            try {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                await loadWeather(lat, lon, "Your Location", "");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        },
+        () => showMessage(
+            "Location permission denied. Search for a city instead.",
+            true
+        )
+    );
+}
+
+async function loadWeather(lat, lon, name, country) {
+    try {
+        showMessage("Loading live weather data...");
+
+        const url =
+            `${API}?latitude=${lat}&longitude=${lon}` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m` +
+            `&hourly=precipitation_probability` +
+            `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max` +
+            `&timezone=auto&forecast_days=7`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Unable to fetch weather data.");
+
+        const data = await response.json();
+
+        displayWeather(data, name, country);
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+}
+
+function displayWeather(data, name, country) {
+    const current = data.current;
+    const daily = data.daily;
+
+    const [description, icon] =
+        weatherInfo(current.weather_code);
+
+    $("city").textContent =
+        country ? `${name}, ${country}` : name;
+
+    $("date").textContent =
+        new Date().toLocaleString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    $("temperature").textContent =
+        Math.round(current.temperature_2m) + "°C";
+
+    $("description").textContent = description;
+    $("weatherIcon").textContent = icon;
+
+    $("humidity").textContent =
+        current.relative_humidity_2m + "%";
+
+    $("wind").textContent =
+        current.wind_speed_10m + " km/h";
+
+    $("feels").textContent =
+        Math.round(current.apparent_temperature) + "°C";
+
+    $("rain").textContent =
+        (daily.precipitation_probability_max[0] ?? "--") + "%";
+
+    $("pressure").textContent =
+        current.pressure_msl + " hPa";
+
+    $("cloud").textContent =
+        current.cloud_cover + "%";
+
+    $("sunrise").textContent =
+        formatTime(daily.sunrise[0]);
+
+    $("sunset").textContent =
+        formatTime(daily.sunset[0]);
+
+    renderForecast(daily);
+
+    $("message").innerHTML = "";
+}
+
+function formatTime(value) {
+    if (!value) return "--:--";
+
+    return new Date(value).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function renderForecast(daily) {
+    const forecast = $("forecast");
+    forecast.innerHTML = "";
+
+    daily.time.forEach((date, index) => {
+        const [description, icon] =
+            weatherInfo(daily.weather_code[index]);
+
+        const day = new Date(date + "T12:00:00");
+
+        const dayName = index === 0
+            ? "Today"
+            : day.toLocaleDateString("en-US", {
+                weekday: "short"
+            });
+
+        forecast.innerHTML += `
+            <div class="day">
+                <strong>${dayName}</strong>
+                <div class="icon">${icon}</div>
+                <strong>
+                    ${Math.round(daily.temperature_2m_max[index])}°
+                </strong>
+                /
+                ${Math.round(daily.temperature_2m_min[index])}°
+                <p>${description}</p>
+                <p>🌧️ ${daily.precipitation_probability_max[index] ?? "--"}%</p>
+            </div>
+        `;
+    });
+}
+
+$("cityInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") searchCity();
+});
+
+// Default city
+loadWeather(11.6643, 76.0054, "Gudalur", "India");
+
+</script>
+
+</body>
+</html>
